@@ -5,7 +5,7 @@ An interactive HTML tool for visualising time-series CSV summary data as heatmap
 ## Features
 
 - Drag and drop one or more CSV files.
-- Filter by field values and time range.
+- Filter by field values and time range; rows with no data in a selected time range are hidden.
 - Split the heatmap by selected dimensions.
 - Explore summary trends and counts visually.
 - Export filtered results as PNG or CSV.

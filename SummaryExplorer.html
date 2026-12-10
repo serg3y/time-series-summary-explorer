@@ -14,10 +14,6 @@
         .drag-handle:active { cursor: grabbing; }
         .field-control.dragging { opacity: 0.45; }
         .field-control.drag-target { outline: 1px dashed #aaa; outline-offset: 3px; }
-        .filter-settings-menu { display: none; position: fixed; min-width: 220px; padding: 6px 0; background: #333; border: 1px solid #555; border-radius: 4px; box-shadow: 0 8px 16px rgba(0,0,0,0.5); z-index: 2000; }
-        .filter-settings-menu.open { display: block; }
-        .filter-settings-menu label { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: white; cursor: pointer; font-size: 13px; white-space: nowrap; }
-        .filter-settings-menu input { width: 16px; height: 16px; }
         .split-label { display: flex; align-items: center; gap: 3px; cursor: pointer; font-size: 12px; line-height: 1.2; }
         .custom-dropdown { position: relative; display: inline-block; width: 152px; }
         .dropbtn { background: #141414; color: white; border: 1px solid #666; padding: 6px 10px; border-radius: 4px; width: 100%; text-align: left; cursor: pointer; font-size: 13px; line-height: 1.2; display: flex; justify-content: space-between; align-items: center; }
@@ -70,11 +66,16 @@
         @keyframes busy-spin { to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) { #busy-indicator .spinner { animation-duration: 3s; } }
         #drop-message { padding: 48px; border: 3px dashed #aaa; border-radius: 16px; color: white; font-size: 24px; text-align: center; pointer-events: none; }
-        #menu-popup { display:none;position:absolute;right:0;top:calc(100% + 6px);width:190px;background:#333;border:1px solid #555;border-radius:4px;z-index:2000;box-shadow:0 8px 16px rgba(0,0,0,0.5); }
+        #settings-control { position: relative; flex: 0 0 auto; }
+        #settings-button { display: flex; width: 30px; height: 30px; box-sizing: border-box; align-items: center; justify-content: center; padding: 0; background: #333; border: 1px solid #555; border-radius: 50%; color: white; cursor: pointer; font-size: 18px; }
+        #menu-popup { display:none;position:absolute;right:0;top:calc(100% + 6px);width:240px;background:#333;border:1px solid #555;border-radius:4px;z-index:2000;box-shadow:0 8px 16px rgba(0,0,0,0.5); }
         #menu-popup.context-positioned { position:fixed;right:auto;top:auto; }
         #menu-popup.open { display:block; }
         #menu-popup button { width:100%;background:none;border:0;color:white;padding:10px;text-align:left;cursor:pointer;font-size:13px; }
         #menu-popup button:hover { background:#444; }
+        #menu-popup .menu-checkbox { display:flex;align-items:center;gap:8px;padding:10px;color:white;cursor:pointer;font-size:13px; }
+        #menu-popup .menu-checkbox:hover { background:#444; }
+        #menu-popup .menu-checkbox input { width:16px;height:16px;margin:0;flex:0 0 auto; }
         #tool-help { position: relative; flex: 0 0 auto; }
         #tool-help summary { display: flex; width: 30px; height: 30px; box-sizing: border-box; align-items: center; justify-content: center; padding: 0; background: #333; border: 1px solid #555; border-radius: 50%; cursor: pointer; font-size: 15px; font-weight: 600; list-style: none; }
         #tool-help summary::-webkit-details-marker { display: none; }
@@ -89,6 +90,12 @@
         #row-height-dialog h2, #max-count-dialog h2, #time-range-dialog h2 { margin:0 0 16px; font-size:18px; font-weight:500; }
         #row-height-dialog label, #max-count-dialog label, #time-range-dialog label { display:block; margin-bottom:8px; font-size:13px; }
         #row-height-input, #max-count-input, #time-range-dialog input { width:100%; box-sizing:border-box; padding:8px; background:#1e1e1e; color:white; border:1px solid #666; border-radius:4px; font:inherit; }
+        #max-count-input { padding-right:38px; appearance:textfield; }
+        #max-count-input::-webkit-inner-spin-button, #max-count-input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+        .max-count-input-control { position:relative; width:100%; }
+        .max-count-stepper { position:absolute; top:1px; right:1px; bottom:1px; display:flex; width:28px; flex-direction:column; }
+        .max-count-stepper button { flex:1; min-height:0; padding:0; background:#444; color:white; border:0; cursor:pointer; font-size:9px; line-height:1; }
+        .max-count-stepper button:hover { background:#555; }
         .date-input-row { position:relative; display:flex; gap:8px; margin-bottom:12px; }
         #time-range-dialog .date-input-row input[type="text"] { flex:1 1 auto; min-width:0; width:auto; }
         #time-range-dialog .date-input-row input[type="date"] { position:absolute; top:0; right:0; width:40px; height:100%; padding:0; border:0; opacity:0; pointer-events:none; }
@@ -110,23 +117,24 @@
             <div id="tool-help-content">
                 <p>• Drop one or more compatible CSV files onto the page to explore contained data.</p>
                 <p>• Use the top controls to filter values and choose which fields split the heatmap rows. Right-click filters for further options.</p>
-                <p>• Right-click the chart for display customisations and export options. Hover over a cell for details.</p>
+                <p>• Use the gear for settings and export options, or right-click filters or the chart for the same menu. Hover over a cell for details.</p>
             </div>
         </details>
-        <div id="filter-settings-menu" class="filter-settings-menu" role="menu" aria-label="Filter settings">
-            <label>
-                <input id="hide-zero-count-values" type="checkbox">
-                <span>Hide filters with zero counts</span>
-            </label>
-        </div>
-        <div id="menu-popup" role="menu" aria-label="Settings">
-            <button type="button" role="menuitem" data-action="timerange">Limit time range</button>
-            <button type="button" role="menuitem" data-action="rowheight">Set row height</button>
-            <button type="button" role="menuitem" data-action="maxcount">Set color scale maximum</button>
-            <button type="button" role="menuitem" data-action="colormap">Change colormap</button>
-            <button type="button" role="menuitem" data-action="labelformat">Switch label format</button>
-            <button type="button" role="menuitem" data-action="png">Export PNG</button>
-            <button type="button" role="menuitem" data-action="csv">Export CSV</button>
+        <div id="settings-control">
+            <button id="settings-button" type="button" aria-label="Settings" title="Settings">⚙</button>
+            <div id="menu-popup" role="menu" aria-label="Settings">
+                <label class="menu-checkbox">
+                    <input id="hide-zero-count-values" type="checkbox">
+                    <span>Hide empty filters</span>
+                </label>
+                <button type="button" role="menuitem" data-action="timerange">Set time range</button>
+                <button type="button" role="menuitem" data-action="rowheight">Set row height</button>
+                <button type="button" role="menuitem" data-action="maxcount">Set color scale maximum</button>
+                <button type="button" role="menuitem" data-action="colormap">Change colormap</button>
+                <button type="button" role="menuitem" data-action="labelformat">Switch label format</button>
+                <button type="button" role="menuitem" data-action="png">Export PNG</button>
+                <button type="button" role="menuitem" data-action="csv">Export CSV</button>
+            </div>
         </div>
     </div>
 
@@ -161,7 +169,13 @@
             <h2 id="max-count-title">Set maximum count</h2>
             <p id="max-count-description">Choose the upper count used to scale the heatmap colors. Values at or above this limit use the maximum color, while a lower limit can make smaller differences easier to see.</p>
             <label for="max-count-input">Maximum count</label>
-            <input id="max-count-input" type="number" min="1" step="1" required>
+            <div class="max-count-input-control">
+                <input id="max-count-input" type="number" min="1" step="1" required>
+                <div class="max-count-stepper" aria-label="Adjust maximum count by one order of magnitude">
+                    <button id="max-count-increase" type="button" aria-label="Increase maximum count by one order of magnitude" title="Increase by one order of magnitude">▲</button>
+                    <button id="max-count-decrease" type="button" aria-label="Decrease maximum count by one order of magnitude" title="Decrease by one order of magnitude">▼</button>
+                </div>
+            </div>
             <div class="dialog-actions">
                 <button type="button" id="max-count-cancel">Cancel</button>
                 <button type="submit">Apply</button>
@@ -607,25 +621,19 @@
 
         //#endregion
         //#region File loading and filtered data
-        const filterSettingsMenu = document.getElementById('filter-settings-menu');
         const hideZeroCountCheckbox = document.getElementById('hide-zero-count-values');
         hideZeroCountCheckbox.onchange = () => {
             hideZeroCountValues = hideZeroCountCheckbox.checked;
             updateFilterCounts();
         };
-        filterSettingsMenu.onclick = event => event.stopPropagation();
         document.getElementById('field-controls').addEventListener('contextmenu', event => {
             if (!event.target.closest('.field-control')) return;
             event.preventDefault();
             document.querySelectorAll('.dropdown-content').forEach(dropdown => dropdown.classList.remove('show'));
-            filterSettingsMenu.classList.add('open');
-            const bounds = filterSettingsMenu.getBoundingClientRect();
-            filterSettingsMenu.style.left = `${Math.max(8, Math.min(event.clientX, innerWidth - bounds.width - 8))}px`;
-            filterSettingsMenu.style.top = `${Math.max(8, Math.min(event.clientY, innerHeight - bounds.height - 8))}px`;
+            toggleSettingsMenuAt(event);
         });
-        window.onclick = event => {
+        window.onclick = () => {
             document.querySelectorAll('.dropdown-content').forEach(dropdown => dropdown.classList.remove('show'));
-            if (!event.target.closest('#filter-settings-menu')) filterSettingsMenu.classList.remove('open');
         };
 
         const dropOverlay = document.getElementById('drop-overlay');
@@ -756,7 +764,10 @@
             let unfilteredTotal = 0;
             rawData.forEach((row, index) => {
                 unfilteredTotal += rowTotals[index];
-                if (fields.every(f => activeFilters[f].size === 0 || activeFilters[f].has(row[f]))) {
+                if (
+                    fields.every(f => activeFilters[f].size === 0 || activeFilters[f].has(row[f])) &&
+                    (!activeTimeRange || rowTotals[index] > 0)
+                ) {
                     filtered.push(row);
                     total += rowTotals[index];
                 }
@@ -1192,8 +1203,8 @@
             ].join("<br>");
             const margins = {
                 t: 12,
-                l: Math.min(276, Math.max(95, 19 + maxLabelLineLength * 7)),
-                r: 110,
+                l: Math.min(276, Math.max(95, 19 + maxLabelLineLength * 7)) + 10,
+                r: 90,
                 b: 50
             };
             const plotHeight = yLabels.length * rowHeight + margins.t + margins.b;
@@ -1205,6 +1216,7 @@
             const plottedTimes = timeCols.map(time =>
                 new Date(Date.parse(`${time}Z`) + timeAxisOffset).toISOString()
             );
+            const heatmapInterval = 2 * timeAxisOffset;
             const activeAxisRange = getActiveTimeRangeBounds();
             const axisRange = preservedXAxisRange || activeAxisRange || getDefaultTimeRangeBounds();
             const chartTimes = plottedTimes.length ? plottedTimes : [
@@ -1287,6 +1299,7 @@
                 type: "bar",
                 x: nonzeroBarColumns.map(({ time }) => time),
                 y: nonzeroBarColumns.map(({ total }) => total + 1),
+                width: heatmapInterval,
                 base: 1,
                 customdata: nonzeroBarColumns.map(({ total, timeLabel }) => [total, timeLabel]),
                 marker: {
@@ -1682,7 +1695,7 @@
         document.addEventListener("contextmenu", event => {
             if (!plotElements.some(plot => plot.contains(event.target))) return;
             event.preventDefault();
-            togglePlotSettingsMenu(event);
+            toggleSettingsMenuAt(event);
         }, true);
 
         function flushPanUpdate() {
@@ -1774,6 +1787,7 @@
         }
 
         const menuPopup = document.getElementById("menu-popup");
+        const settingsButton = document.getElementById("settings-button");
         const rowHeightButton = document.querySelector('[data-action="rowheight"]');
         const rowHeightDialog = document.getElementById("row-height-dialog");
         const rowHeightInput = document.getElementById("row-height-input");
@@ -1806,7 +1820,7 @@
         function openSettingsMenu() {
             menuPopup.classList.add("open");
         }
-        function togglePlotSettingsMenu(event) {
+        function toggleSettingsMenuAt(event) {
             if (menuPopup.classList.contains("open")) {
                 closeSettingsMenu();
                 return;
@@ -1819,7 +1833,52 @@
             menuPopup.style.top = `${Math.max(8, Math.min(event.clientY, innerHeight - bounds.height - 8))}px`;
         }
         menuPopup.addEventListener("click", event => event.stopPropagation());
+        settingsButton.addEventListener("click", event => {
+            event.stopPropagation();
+            if (menuPopup.classList.contains("open")) {
+                closeSettingsMenu();
+            } else {
+                closeSettingsMenu();
+                openSettingsMenu();
+            }
+        });
         document.addEventListener("click", closeSettingsMenu);
+        function stepMaxCount(direction) {
+            const current = Number(maxCountInput.value);
+            if (!Number.isSafeInteger(current) || current < 1) {
+                if (!Number.isSafeInteger(current)) {
+                    maxCountInput.setCustomValidity("Enter a whole positive number.");
+                }
+                maxCountInput.reportValidity();
+                return;
+            }
+
+            const next = direction > 0
+                ? current * 10
+                : Math.max(1, Math.floor(current / 10));
+            if (!Number.isSafeInteger(next)) {
+                maxCountInput.setCustomValidity("Maximum count cannot be increased by another order of magnitude.");
+                maxCountInput.reportValidity();
+                return;
+            }
+
+            maxCountInput.setCustomValidity("");
+            maxCountInput.value = String(next);
+        }
+        maxCountInput.addEventListener("input", () => maxCountInput.setCustomValidity(""));
+        maxCountInput.addEventListener("keydown", event => {
+            if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+            event.preventDefault();
+            stepMaxCount(event.key === "ArrowUp" ? 1 : -1);
+        });
+        document.getElementById("max-count-increase").addEventListener("click", () => {
+            stepMaxCount(1);
+            maxCountInput.focus();
+        });
+        document.getElementById("max-count-decrease").addEventListener("click", () => {
+            stepMaxCount(-1);
+            maxCountInput.focus();
+        });
         rowHeightButton.addEventListener("click", () => {
             closeSettingsMenu();
             rowHeightInput.value = rowHeight;
@@ -1827,6 +1886,7 @@
         });
         document.querySelector('[data-action="maxcount"]').addEventListener("click", () => {
             closeSettingsMenu();
+            maxCountInput.setCustomValidity("");
             maxCountInput.value = maxCount;
             maxCountDialog.showModal();
         });
