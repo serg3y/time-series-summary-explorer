@@ -1,0 +1,9 @@
+region,product,priority,team,status,01/05/2026,02/05/2026,02/09/2026,31/10/2026
+East,Alpha,Critical,Team Gold,none,7,4,0,0
+West,Beta,High,Team Gold,On Hold,52,0,9,14
+(blank),Delta,Low,Team Green,Pending,206,7,0,20
+(blank),Alpha,High,Team Gold,Closed,19,0,0,8
+Central,Delta,n/a,Team Gold,none,0,6,0,270
+West,Gamma,Low,"Ops, Night Shift",Open,5909,0,0,0
+South,Omega,Critical,"Ops, Night Shift",Open,18,243,17563,0
+(blank),Alpha,High,Team Red,Pending,16,0,10,17
